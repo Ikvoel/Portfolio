@@ -53,7 +53,7 @@ export function BackgroundMusic({ audioUrl = defaultGhostAudio }: BackgroundMusi
         onClick={togglePlay}
         onMouseEnter={() => setShowControls(true)}
         onMouseLeave={() => setTimeout(() => setShowControls(false), 2000)}
-        className="fixed bottom-8 right-8 z-50 liquid-glass-floating w-14 h-14 rounded-full flex items-center justify-center group"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 md:bottom-8 md:right-8 z-50 liquid-glass-floating w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center group"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         initial={{ opacity: 0, scale: 0 }}
@@ -61,9 +61,9 @@ export function BackgroundMusic({ audioUrl = defaultGhostAudio }: BackgroundMusi
         transition={{ delay: 2, duration: 0.5 }}
       >
         {isPlaying ? (
-          <Volume2 className="w-6 h-6 text-white" />
+          <Volume2 className="w-5 h-5 md:w-6 md:h-6 text-white" />
         ) : (
-          <VolumeX className="w-6 h-6 text-white/60" />
+          <VolumeX className="w-5 h-5 md:w-6 md:h-6 text-white/60" />
         )}
 
         {/* Ripple effect when playing */}
@@ -90,7 +90,7 @@ export function BackgroundMusic({ audioUrl = defaultGhostAudio }: BackgroundMusi
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 10 }}
-            className="fixed bottom-8 right-24 z-50 liquid-glass-badge px-3 py-2 rounded-lg pointer-events-none"
+            className="fixed bottom-4 right-16 sm:bottom-6 sm:right-20 md:bottom-8 md:right-24 z-50 liquid-glass-badge px-3 py-2 rounded-lg pointer-events-none"
           >
             <span className="metadata text-white/90 text-xs whitespace-nowrap">
               {isPlaying ? 'Playing Theme' : 'Click to Play Music'}
