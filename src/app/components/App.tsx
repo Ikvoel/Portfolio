@@ -2,7 +2,7 @@ import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-r
 import { useEffect, useRef, lazy, Suspense } from 'react';
 import { Hero } from './Hero';
 import { About } from './About';
-import { FeaturedWorks } from './BestWorks';
+import { FeaturedWorks } from './Bestworks';
 import { FeaturedProjects } from './FeaturedProjects';
 import { WorksSection } from './WorksSection';
 import { Clients } from './Clients';
