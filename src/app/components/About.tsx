@@ -56,7 +56,7 @@ function PhotoStack({ current, next1, next2, isSlidingOut, imgError, onImgError,
           className={`w-full h-full bg-[#18181c] ${d ? "" : "border-2"} border-solid border-[#f0ede6] overflow-hidden`}
           style={borderStyle}
         >
-          <img src={next2.src} alt="Stacked BTS" className="w-full h-full object-cover grayscale opacity-50" draggable={false} />
+          <img src={next2.src} alt="Stacked BTS" width={800} height={1067} loading="eager" decoding="async" className="w-full h-full object-cover grayscale opacity-50" draggable={false} />
         </div>
       </div>
 
@@ -66,7 +66,7 @@ function PhotoStack({ current, next1, next2, isSlidingOut, imgError, onImgError,
           className={`w-full h-full bg-[#18181c] ${d ? "" : "border-2"} border-solid border-[#f4f1ea] overflow-hidden`}
           style={borderStyle}
         >
-          <img src={next1.src} alt="Stacked BTS" className="w-full h-full object-cover grayscale opacity-70" draggable={false} />
+          <img src={next1.src} alt="Stacked BTS" width={800} height={1067} loading="eager" decoding="async" className="w-full h-full object-cover grayscale opacity-70" draggable={false} />
         </div>
       </div>
 
@@ -80,6 +80,10 @@ function PhotoStack({ current, next1, next2, isSlidingOut, imgError, onImgError,
             <img
               src={current.src}
               alt={current.alt}
+              width={800}
+              height={1067}
+              loading="eager"
+              decoding="async"
               onError={onImgError}
               className={`w-full h-full object-cover grayscale ${d ? "transition-transform duration-500 group-hover:scale-105" : ""}`}
               draggable={false}
@@ -156,11 +160,15 @@ export function About() {
 
   const touchStartX = useRef<number | null>(null);
 
-  // Preload next image
+  // Preload & decode next image
   useEffect(() => {
     const nextIdx = (activeIndex + 1) % btsPhotos.length;
     const img = new Image();
+    img.decoding = 'async';
     img.src = btsPhotos[nextIdx].src;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
   }, [activeIndex]);
 
   const nextPhoto = useCallback(() => {
@@ -382,7 +390,7 @@ export function About() {
               <div className="w-full h-px bg-white/15 my-6 lg:my-8" />
 
               {/* BTS Photo Controls */}
-              <div className="w-full bg-[#121316] border border-white/10 rounded-sm p-4 lg:p-5 mb-6">
+              <div className="w-full bg-[var(--bg-raised)] border border-white/10 rounded-sm p-4 lg:p-5 mb-6">
                 <div className="flex items-center justify-between mb-3">
                   <span className="inquiry-label text-[9px] lg:text-[10px] tracking-[0.25em] uppercase text-white/50">
                     BEHIND THE SCENES ARCHIVE

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ChevronDown, Play } from "lucide-react";
 import { ShowreelModal } from "./ShowreelModal";
 import hsno from "@/assets/images/logo/hsno.png";
@@ -14,9 +14,55 @@ const SHOWREEL_VIDEO_URL = "https://res.cloudinary.com/asfa6j6o/video/upload/v17
 // Robust SVG silhouette fallback if the image fails to load
 const FALLBACK_PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 260' fill='%23121316'%3E%3Crect width='200' height='260' fill='%23141518'/%3E%3Ccircle cx='100' cy='95' r='38' fill='%232a2b30'/%3E%3Cpath d='M40 220 c0-35 25-55 60-55 s60 20 60 55' fill='%232a2b30'/%3E%3Ctext x='100' y='245' fill='%23666' font-size='9' font-family='monospace' text-anchor='middle' letter-spacing='2'%3EPHOTO ID %23001%3C/text%3E%3C/svg%3E";
 
+const HIGH_PRIORITY_ATTRS = { fetchpriority: "high" } as Record<string, string>;
+
 export function Hero() {
   const [isShowreelOpen, setIsShowreelOpen] = useState(false);
   const [photoSrc, setPhotoSrc] = useState(defaultProfilePhoto);
+  const sectionRef = useRef<HTMLElement>(null);
+  const desktopVideoRef = useRef<HTMLVideoElement>(null);
+  const mobileVideoRef = useRef<HTMLVideoElement>(null);
+
+  // Only play the currently visible Hero ambient video while Hero is in viewport
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const syncPlayback = (visible: boolean) => {
+      const vids = [desktopVideoRef.current, mobileVideoRef.current];
+      for (const v of vids) {
+        if (!v) continue;
+        const isShown = visible && v.offsetParent !== null;
+        if (isShown) {
+          v.muted = true;
+          v.play().catch(() => { });
+        } else {
+          v.pause();
+        }
+      }
+    };
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        syncPlayback(!!entry?.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+
+    const onResize = () => {
+      const rect = el.getBoundingClientRect();
+      const inView = rect.bottom > 0 && rect.top < window.innerHeight;
+      syncPlayback(inView);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
+    return () => {
+      obs.disconnect();
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
 
   const scrollToNext = () => {
     const el = document.getElementById("filmography-section");
@@ -31,7 +77,7 @@ export function Hero() {
   const dateStr = `${String(today.getDate()).padStart(2, "0")}/${String(today.getMonth() + 1).padStart(2, "0")}/${today.getFullYear()}`;
 
   return (
-    <section className="hero-page-shell select-none">
+    <section ref={sectionRef} className="hero-page-shell select-none">
       {/* ========================================================================= */}
       {/* ROW 1: HEADER (Snaps to --page-pad left & right margins)                   */}
       {/* ========================================================================= */}
@@ -41,6 +87,11 @@ export function Hero() {
           <img
             src={hsno}
             alt="HSNO Logo"
+            width={1208}
+            height={451}
+            loading="eager"
+            decoding="async"
+            {...HIGH_PRIORITY_ATTRS}
             draggable={false}
             onContextMenu={(e) => e.preventDefault()}
             className="w-auto h-6 sm:h-7 lg:h-8 select-none drop-shadow shrink-0"
@@ -79,6 +130,11 @@ export function Hero() {
                 <img
                   src={logokotak}
                   alt="Seal"
+                  width={2000}
+                  height={2000}
+                  loading="eager"
+                  decoding="async"
+                  {...HIGH_PRIORITY_ATTRS}
                   draggable={false}
                   className="w-7 h-7 lg:w-7.5 lg:h-7.5 object-contain select-none"
                 />
@@ -169,12 +225,17 @@ export function Hero() {
                 {/* Photo with wrapper (relative for absolute stamp & paperclip) */}
                 <div className="relative p-2 pb-1 w-full">
                   <div
-                    className="inquiry-photo-frame relative w-full aspect-[3/4] bg-[#141418] shadow-2xl overflow-hidden"
+                    className="inquiry-photo-frame relative w-full aspect-[3/4] bg-[var(--bg-raised)] shadow-2xl overflow-hidden"
                     style={{ transform: "rotate(2deg)" }}
                   >
                     <img
                       src={photoSrc}
                       alt="Muhammad Nur Husein"
+                      width={800}
+                      height={1067}
+                      loading="eager"
+                      decoding="async"
+                      {...HIGH_PRIORITY_ATTRS}
                       draggable={false}
                       onContextMenu={(e) => e.preventDefault()}
                       onError={() => {
@@ -217,7 +278,8 @@ export function Hero() {
                 <div className="px-2 w-full mt-4">
                   <div className="inquiry-video-embed relative w-full h-16 lg:h-20 overflow-hidden rounded-sm">
                     <video
-                      autoPlay
+                      ref={desktopVideoRef}
+                      poster={defaultProfilePhoto}
                       loop
                       muted
                       playsInline
@@ -259,6 +321,11 @@ export function Hero() {
                 <img
                   src={logokotak}
                   alt="Seal"
+                  width={2000}
+                  height={2000}
+                  loading="eager"
+                  decoding="async"
+                  {...HIGH_PRIORITY_ATTRS}
                   draggable={false}
                   className="w-5 h-5 object-contain select-none"
                 />
@@ -301,12 +368,17 @@ export function Hero() {
             {/* 6. Photo Group (supporting element: width ~55-60%, max 240px, rotated ~3deg, stamp bottom-right) */}
             <div className="relative w-[58%] max-w-[220px] self-start p-1.5">
               <div
-                className="inquiry-photo-frame relative w-full aspect-[3/4] bg-[#141418] shadow-xl overflow-hidden"
+                className="inquiry-photo-frame relative w-full aspect-[3/4] bg-[var(--bg-raised)] shadow-xl overflow-hidden"
                 style={{ transform: "rotate(3deg)" }}
               >
                 <img
                   src={photoSrc}
                   alt="Muhammad Nur Husein"
+                  width={800}
+                  height={1067}
+                  loading="eager"
+                  decoding="async"
+                  {...HIGH_PRIORITY_ATTRS}
                   draggable={false}
                   onContextMenu={(e) => e.preventDefault()}
                   onError={() => {
@@ -359,7 +431,8 @@ export function Hero() {
             {/* 8. Live Feed Box */}
             <div className="inquiry-video-embed relative w-full h-9 sm:h-10 overflow-hidden rounded-sm shrink-0">
               <video
-                autoPlay
+                ref={mobileVideoRef}
+                poster={defaultProfilePhoto}
                 loop
                 muted
                 playsInline
@@ -515,7 +588,7 @@ export function Hero() {
         }
 
         .inquiry-video-embed {
-          background: #14151a;
+          background: var(--bg-raised);
           border: 1px solid rgba(255, 255, 255, 0.15);
           box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
         }

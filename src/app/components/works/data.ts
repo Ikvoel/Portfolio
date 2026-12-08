@@ -1,10 +1,11 @@
 import { shortFilms } from './shortFilms';
 import { commercials } from './commercials';
+import { commercialReels } from './commercialReels';
 import { personalProjects } from './personalProjects';
 import { musicVideos } from './musicVideos';
 import { photos } from './photos';
 import { audioTracks } from './audioTracks';
-import type { Project, MVWork, Photo, AudioTrack, FilterId, SortMode } from './types';
+import type { Project, Photo, AudioTrack, FilterId, SortMode } from './types';
 import { slugifyCategory, slugifyProject, normalizeSlug } from './types';
 
 import bbd from '@/assets/images/bbd/bbdhorz.webp';
@@ -34,7 +35,7 @@ export const featuredFilms: Project[] = [
     },
 ];
 
-export const allFilms: Project[] = [...shortFilms, ...commercials, ...personalProjects];
+export const allFilms: Project[] = [...shortFilms, ...musicVideos, ...commercials, ...commercialReels, ...personalProjects];
 export const photosWithImage: Photo[] = photos.filter((p) => p.image && p.image.trim() !== '');
 
 export function getProjectById(idOrSlug: number | string, categorySlug?: string): Project | undefined {
@@ -58,28 +59,18 @@ export function getProjectById(idOrSlug: number | string, categorySlug?: string)
 
     if (found) return found;
 
-    // Check music videos
+    // Check music videos (now Project[])
     const mv = musicVideos.find((m) => {
         const catSlug = slugifyCategory(m.category);
-        const matchesCat = !categorySlug || catSlug === categorySlug || categorySlug === 'commercial';
+        const matchesCat = !categorySlug || catSlug === categorySlug || categorySlug === 'music-video';
         if (!matchesCat) return false;
         if (isNum && m.id === numId) return true;
-        if (slugifyProject(m.client) === querySlug) return true;
-        if (normalizeSlug(m.client) === cleanQuery) return true;
+        if (slugifyProject(m.title) === querySlug) return true;
+        if (normalizeSlug(m.title) === cleanQuery) return true;
         return false;
     });
 
-    if (mv) {
-        return {
-            id: mv.id,
-            title: mv.client,
-            category: mv.category,
-            year: mv.year,
-            description: `Music Video project: ${mv.client}. Working as ${mv.role}.`,
-            image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=1080',
-            credits: [{ role: mv.role, name: 'Muhammad Nur Husein' }],
-        };
-    }
+    if (mv) return mv;
 
     return undefined;
 }
@@ -87,15 +78,17 @@ export function getProjectById(idOrSlug: number | string, categorySlug?: string)
 export const PHOTO_ORDER = ['Commercial', 'Portrait', 'Event', 'Landscape'];
 export const normCat = (c: string) => (c.trim().toLowerCase() === 'potrait' ? 'Portrait' : c.trim());
 
-interface List { films: Project[]; credits: MVWork[]; photos: Photo[]; audio: AudioTrack[]; }
+interface List { films: Project[]; credits: Project[]; photos: Photo[]; audio: AudioTrack[]; }
 const EMPTY_LIST: List = { films: [], credits: [], photos: [], audio: [] };
 
 export function getList(filter: FilterId): List {
     switch (filter) {
-        case 'all': return { films: allFilms, credits: musicVideos, photos: photosWithImage, audio: audioTracks };
+        case 'all': return { films: allFilms, credits: [], photos: photosWithImage, audio: audioTracks };
         case 'featured': return { ...EMPTY_LIST, films: allFilms.filter((p) => p.isFeatured) };
         case 'Short Film': return { ...EMPTY_LIST, films: shortFilms };
-        case 'commercial': return { films: commercials, credits: musicVideos, photos: [], audio: [] };
+        case 'music-video': return { ...EMPTY_LIST, films: musicVideos };
+        case 'commercial': return { ...EMPTY_LIST, films: commercials };
+        case 'commercial-reels': return { ...EMPTY_LIST, films: commercialReels };
         case 'photography': return { ...EMPTY_LIST, photos: photosWithImage };
         case 'audio': return { ...EMPTY_LIST, audio: audioTracks };
         case 'Personal Projects': return { ...EMPTY_LIST, films: personalProjects };
@@ -118,7 +111,9 @@ export const pools: Partial<Record<FilterId, string[]>> = {
     all: Array.from(new Set([...uniqImgs(allFilms), ...uniqImgs(photosWithImage), ...audioTracks.map((a) => a.artwork).filter(Boolean)])),
     featured: uniqImgs(allFilms.filter((p) => p.isFeatured)),
     'Short Film': uniqImgs(shortFilms),
+    'music-video': uniqImgs(musicVideos),
     commercial: uniqImgs(commercials),
+    'commercial-reels': uniqImgs(commercialReels),
     photography: uniqImgs(photosWithImage),
     audio: Array.from(new Set(audioTracks.map((a) => a.artwork).filter(Boolean))),
     'Personal Projects': uniqImgs(personalProjects),

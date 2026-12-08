@@ -46,7 +46,7 @@ const AudioRow = memo(function AudioRow({ track, active, playing, onRowClick, on
             onClick={onRowClick}
             style={{ boxShadow: active ? `inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 1px ${track.accent}66, 0 12px 30px -16px ${track.accent}` : 'inset 0 1px 0 rgba(255,255,255,0.10)' }}>
             <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden">
-                <img src={track.artwork} alt={track.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                <img src={track.artwork} alt={track.title} width={48} height={48} loading="eager" decoding="async" className="w-full h-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
                 <div className="body-text text-white text-sm font-semibold truncate">{track.title}</div>
@@ -170,8 +170,7 @@ export function AudioList({ tracks }: { tracks: AudioTrack[] }) {
                 const active = i === idx;
                 const open = active && expanded;
                 return (
-                    <motion.div key={`audio-${t.id}`} layout className={open ? 'md:col-span-2' : ''}
-                        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: Math.min(i * 0.04, 0.2) }}>
+                    <motion.div key={`audio-${t.id}`} layout className={open ? 'md:col-span-2' : ''}>
                         {open ? (
                             <AudioPlayer track={t} playing={playing} prog={prog} wave={wave}
                                 onToggle={toggle} onPrev={goPrev} onNext={goNext}
@@ -197,7 +196,7 @@ export const PhotoCard = memo(function PhotoCard({ photo }: { photo: Photo }) {
     return (
         <>
             <button type="button" onClick={() => setOpen(true)} className="group relative w-full text-left rounded-xl overflow-hidden liquid-glass-card block">
-                <img src={photo.image} alt={photo.title || 'Photography'} loading="lazy" decoding="async" className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.04]" />
+                <img src={photo.image} alt={photo.title || 'Photography'} loading="eager" decoding="async" className="w-full h-auto block transition-transform duration-700 group-hover:scale-[1.04]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                 <div className="absolute inset-x-0 bottom-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none">
                     {photo.title && <p className="text-white/90 text-sm font-medium">{photo.title}</p>}

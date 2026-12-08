@@ -1,126 +1,183 @@
 'use client';
-import { motion, useReducedMotion } from 'motion/react';
-import { useNavigate } from 'react-router';
-import { FILTERS, FILTER_SLUG } from './types';
-import type { FilterId } from './types';
-import { categoryPalette } from './palette';
+import { motion } from 'motion/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
+import { ArrowLeft } from 'lucide-react';
+import { FilmProject } from './FilmProject';
+import { SortControl, EmptyState, PhotoCard, AudioList } from './works/cards';
+import { PhotographyClientBar } from './works/PhotographyClientBar';
+import { getPhotographyClientsByCategory } from './works/photographyClients';
+import { categoryPalette } from './works/palette';
+import { getList, byYear, normCat, PHOTO_ORDER } from './works/data';
+import { FILTERS, SLUG_FILTER } from './works/types';
+import type { FilterId, SortMode, Photo } from './works/types';
 
-export { SortControl, CreditCard, EmptyState, PhotoCard, AudioList } from './cards';
-
-interface BentoSelectorProps {
-    onSelect?: (id: FilterId) => void;
-    countFor: (id: FilterId) => number;
-    pools: Partial<Record<FilterId, string[]>>;
-    nonce: number;
-}
-
-/* ---- Look tokens ---- */
-const SHOW_PHOTO = true;     // false = full glass tanpa foto
-const PHOTO_OPACITY = 0.12;  // 0.10 - 0.15
-
-// Latar biru di belakang tile: ini yang di-blur sama kaca, jadi wajib ada
-const FIELD_BG = [
-    'radial-gradient(55% 45% at 18% 8%, rgba(40,110,255,0.95) 0%, transparent 70%)',
-    'radial-gradient(50% 45% at 92% 30%, rgba(20,80,255,0.9) 0%, transparent 70%)',
-    'radial-gradient(60% 50% at 40% 95%, rgba(10,60,255,0.85) 0%, transparent 70%)',
-    '#020a3d',
-].join(', ');
-
-// Kaca: tengah gelap, pinggir terang
-const GLASS_BG =
-    'radial-gradient(115% 115% at 50% 45%, rgba(2,10,70,0.88) 0%, rgba(4,32,150,0.62) 55%, rgba(24,90,255,0.75) 100%)';
-
-const GLASS_SHADOW = [
-    'inset 0 0 0 1px rgba(160,200,255,0.55)',
-    'inset 0 0 16px 3px rgba(90,160,255,0.95)',
-    'inset 0 0 56px 6px rgba(30,100,255,0.55)',
-    'inset 4px 5px 14px -2px rgba(225,238,255,0.6)',
-    '0 18px 36px -18px rgba(0,16,120,0.9)',
-].join(', ');
-
-export function BentoSelector({ onSelect, countFor, pools, nonce }: BentoSelectorProps) {
+export function CategoryPage() {
     const navigate = useNavigate();
-    const reduce = useReducedMotion();
+    const params = useParams<{ cat: string }>();
+    const filterId: FilterId | undefined = params.cat ? SLUG_FILTER[params.cat] : undefined;
+
+    useEffect(() => {
+        if (!filterId) navigate('/', { replace: true });
+    }, [filterId, navigate]);
+
+    const [sort, setSort] = useState<SortMode>('newest');
+    const { films, credits, photos, audio } = filterId
+        ? getList(filterId)
+        : { films: [], credits: [], photos: [], audio: [] };
+    const sortedFilms = byYear(films, sort);
+    const sortedCredits = byYear(credits, sort);
+    const sortedAudio = byYear(audio, sort);
+    const isAll = filterId === 'all';
+    const isReels = filterId === 'commercial-reels';
+
+    const photoGroups = useMemo(() => {
+        const map = new Map<string, Photo[]>();
+        for (const p of photos) {
+            const name = normCat(p.category);
+            if (!map.has(name)) map.set(name, []);
+            map.get(name)!.push(p);
+        }
+        const names = Array.from(map.keys()).sort((a, b) => {
+            const ia = PHOTO_ORDER.indexOf(a), ib = PHOTO_ORDER.indexOf(b);
+            const sa = ia === -1 ? 999 : ia, sb = ib === -1 ? 999 : ib;
+            if (sa !== sb) return sa - sb;
+            return a.localeCompare(b);
+        });
+        return names.map((name) => ({ name, items: byYear(map.get(name)!, sort) }));
+    }, [photos, sort]);
+
+    const handleBack = useCallback(() => {
+        if (typeof window !== 'undefined') {
+            sessionStorage.setItem('portfolio_return_to_bento', 'true');
+            if (window.history.length > 1) {
+                navigate(-1);
+                return;
+            }
+        }
+        navigate('/');
+    }, [navigate]);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                handleBack();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [handleBack]);
+
+    const pal = filterId ? categoryPalette[filterId] : categoryPalette.all;
+    const label = filterId ? (FILTERS.find((f) => f.id === filterId)?.label ?? '') : '';
+    const total = sortedFilms.length + sortedCredits.length + photos.length + sortedAudio.length;
+    const showVideo = sortedFilms.length + sortedCredits.length > 0;
+
+    const SectionHead = ({ title }: { title: string }) => (
+        <div className="mb-6 flex items-center gap-4">
+            <h3 className="film-title text-2xl md:text-3xl text-white shrink-0">{title}</h3>
+            <div className="h-[1px] flex-grow bg-gradient-to-r from-white/20 to-transparent" />
+        </div>
+    );
+
+    if (!filterId) return null;
 
     return (
-        <div
-            className="group/grid relative max-w-6xl mx-auto overflow-hidden rounded-[2.5rem] p-4 md:p-5"
-            style={{ background: FIELD_BG }}
-        >
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-4 md:gap-5">
-                {FILTERS.map((f, i) => {
-                    const pal = categoryPalette[f.id];
-                    const count = countFor(f.id);
-                    const Icon = pal.icon;
-                    const pool = pools[f.id] || [];
-                    const bgImg = SHOW_PHOTO && pool.length > 0 ? pool[(nonce + i) % pool.length] : undefined;
+        <section className="relative min-h-screen">
+            <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                className="sticky top-0 z-20 px-4 md:px-10 lg:px-14 py-4 md:py-5 backdrop-blur-md"
+                style={{ background: 'linear-gradient(180deg, rgba(5,8,17,0.92), rgba(5,8,17,0.76))', borderBottom: `1px solid ${pal.accent}44` }}>
+                <div className="max-w-[1720px] mx-auto flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <button type="button" onClick={handleBack} aria-label="Back"
+                            className="w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                            style={{ border: '1px solid rgba(255,255,255,0.2)' }}>
+                            <ArrowLeft className="w-5 h-5" />
+                        </button>
+                        <span className="w-2.5 h-8 rounded-full shrink-0" style={{ background: pal.accent, boxShadow: `0 0 16px ${pal.accent}` }} />
+                        <div className="min-w-0">
+                            <h1 className="film-title text-white text-xl md:text-2xl leading-tight truncate">{label}</h1>
+                            <p className="metadata text-white/55 text-[10px] md:text-[11px] tabular-nums">{total} karya</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <SortControl sort={sort} onChange={setSort} />
+                    </div>
+                </div>
+            </motion.div>
 
-                    return (
-                        <motion.button
-                            key={f.id}
-                            type="button"
-                            aria-label={`${f.label}, ${count} karya`}
-                            onClick={() => {
-                                if (onSelect) onSelect(f.id);
-                                navigate(`/works/${FILTER_SLUG[f.id]}`);
-                            }}
-                            whileHover={reduce ? undefined : { y: -2 }}
-                            whileTap={reduce ? undefined : { scale: 0.975 }}
-                            initial={reduce ? false : { opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.35, delay: reduce ? 0 : i * 0.04 }}
-                            className={`group relative overflow-hidden rounded-[32px] p-5 md:p-6 text-left flex flex-col justify-between min-h-[180px] md:min-h-[220px] cursor-pointer outline-none transition-[opacity,filter] duration-300 focus-visible:ring-2 focus-visible:ring-sky-200 group-hover/grid:[&:not(:hover)]:opacity-50 group-hover/grid:[&:not(:hover)]:blur-[1px] ${pal.spanClass}`}
-                            style={{
-                                background: GLASS_BG,
-                                boxShadow: GLASS_SHADOW,
-                                backdropFilter: 'blur(18px) saturate(1.5)',
-                                WebkitBackdropFilter: 'blur(18px) saturate(1.5)',
-                            }}
-                        >
-                            {/* Foto super tipis */}
-                            {bgImg && (
-                                <img
-                                    src={bgImg}
-                                    alt=""
-                                    aria-hidden
-                                    className="absolute inset-0 z-0 w-full h-full object-cover mix-blend-luminosity"
-                                    style={{ opacity: PHOTO_OPACITY }}
-                                />
-                            )}
+            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05 }}
+                className="relative z-10 max-w-[1720px] mx-auto px-4 md:px-10 lg:px-14 py-8 md:py-12 space-y-16">
+                {total === 0 ? <EmptyState filter={filterId} /> : (
+                    <>
+                        {showVideo && (
+                            <section>
+                                {isAll && <SectionHead title="Films & Music Videos" />}
+                                <div className={isReels ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8' : 'grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8'}>
+                                    {sortedFilms.map((p, i) => (
+                                        <div key={`film-${p.category}-${p.id}`} className={p.category === 'Short Film' ? 'md:col-span-2' : ''}>
+                                            <FilmProject project={p} index={i} isInView={true} />
+                                        </div>
+                                    ))}
+                                    {sortedCredits.map((p, i) => (
+                                        <div key={`mv-${p.category}-${p.id}`}>
+                                            <FilmProject project={p} index={i} isInView={true} />
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                        {photos.length > 0 && (
+                            <section>
+                                {isAll && <SectionHead title="Photography" />}
+                                {photoGroups.map((g) => {
+                                    const isClientSection = g.name === 'Commercial' || g.name === 'Event';
+                                    const clients = isClientSection ? getPhotographyClientsByCategory(g.name as 'Commercial' | 'Event') : [];
 
-                            {/* Gloss kaca di pojok kiri atas */}
-                            <div
-                                aria-hidden
-                                className="absolute inset-0 z-0 pointer-events-none"
-                                style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 22%, transparent 45%)' }}
-                            />
+                                    return (
+                                        <div key={g.name} className="mb-14 last:mb-0">
+                                            {!isAll && photoGroups.length > 1 && (
+                                                <div className="mb-6 flex items-center gap-4">
+                                                    <h4 className="film-title text-lg md:text-xl text-white/90 shrink-0">{g.name}</h4>
+                                                    <span className="metadata text-white/40 text-[10px] tabular-nums">
+                                                        {isClientSection ? `${clients.length} clients` : `${g.items.length} photos`}
+                                                    </span>
+                                                    <div className="h-[1px] flex-grow bg-gradient-to-r from-white/15 to-transparent" />
+                                                </div>
+                                            )}
 
-                            {/* Rim glow saat hover */}
-                            <div
-                                aria-hidden
-                                className="absolute inset-0 z-0 pointer-events-none rounded-[inherit] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300"
-                                style={{ boxShadow: 'inset 0 0 30px 5px rgba(100,165,255,1), inset 0 0 90px rgba(40,100,255,0.45)' }}
-                            />
-
-                            {/* Jumlah karya, vertikal kiri atas */}
-                            <span
-                                className="metadata relative z-10 self-start text-[11px] md:text-xs text-blue-100/55"
-                                style={{ writingMode: 'vertical-rl' }}
-                            >
-                                {count} karya
-                            </span>
-
-                            {/* Ikon + label kiri bawah */}
-                            <div className="relative z-10 mt-auto flex items-center gap-2 text-blue-50">
-                                <Icon className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 opacity-80" />
-                                <h3 className="film-title text-sm md:text-base font-semibold leading-none">
-                                    {f.label}
-                                </h3>
-                            </div>
-                        </motion.button>
-                    );
-                })}
-            </div>
-        </div>
+                                            {isClientSection && clients.length > 0 ? (
+                                                <div className="flex flex-col gap-4 md:gap-5">
+                                                    {clients.map((client) => (
+                                                        <PhotographyClientBar key={client.id} client={client} />
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <ResponsiveMasonry columnsCountBreakPoints={{ 350: 2, 900: 3, 1200: 4 }}>
+                                                    <Masonry gutter="1rem">
+                                                        {g.items.map((photo, i) => (
+                                                            <div key={`photo-${g.name}-${photo.id}-${i}`}>
+                                                                <PhotoCard photo={photo} />
+                                                            </div>
+                                                        ))}
+                                                    </Masonry>
+                                                </ResponsiveMasonry>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </section>
+                        )}
+                        {sortedAudio.length > 0 && (
+                            <section>
+                                {isAll && <SectionHead title="Audio Works" />}
+                                <AudioList tracks={sortedAudio} />
+                            </section>
+                        )}
+                    </>
+                )}
+            </motion.div>
+        </section>
     );
 }

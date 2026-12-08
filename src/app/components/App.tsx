@@ -1,7 +1,8 @@
-import { Routes, Route, useLocation, useNavigationType } from 'react-router';
+import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router';
 import { useEffect, useRef, lazy, Suspense } from 'react';
 import { Hero } from './Hero';
 import { About } from './About';
+import { FeaturedWorks } from './BestWorks';
 import { FeaturedProjects } from './FeaturedProjects';
 import { WorksSection } from './WorksSection';
 import { Clients } from './Clients';
@@ -169,6 +170,7 @@ function HomePage() {
     <div className="relative z-10">
       <Hero />
       <About />
+      <FeaturedWorks />
       <FeaturedProjects />
       <WorksSection />
       <Clients />
@@ -183,35 +185,42 @@ export default function App() {
       <ScrollManager />
       <AnimatedBackground />
       <BackgroundMusic audioUrl={ghost} />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route
-          path="/works/photography/:clientSlug"
-          element={
-            <Suspense fallback={<LoadingSpinner />}>
-              <PhotographyClientPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/works/:cat"
-          element={
-            <Suspense fallback={<LoadingSpinner />}>
-              <CategoryPage />
-            </Suspense>
-          }
-        />
-        {/* HANYA 1 ROUTE buat project - hapus yang lama biar nggak double back */}
-        <Route
-          path="/project/:cat/:id"
-          element={
-            <Suspense fallback={<LoadingSpinner />}>
-              <ProjectPage />
-            </Suspense>
-          }
-        />
-        <Route path="*" element={<HomePage />} />
-      </Routes>
+      {/* Semua halaman dibungkus relative z-10 supaya selalu di atas AnimatedBackground (z-0) */}
+      <div className="relative z-10">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/works/photography/:clientSlug"
+            element={
+              <Suspense fallback={<LoadingSpinner />}>
+                <PhotographyClientPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/works/commercial-mv"
+            element={<Navigate to="/works/commercial-reels" replace />}
+          />
+          <Route
+            path="/works/:cat"
+            element={
+              <Suspense fallback={<LoadingSpinner />}>
+                <CategoryPage />
+              </Suspense>
+            }
+          />
+          {/* HANYA 1 ROUTE buat project - hapus yang lama biar nggak double back */}
+          <Route
+            path="/project/:cat/:id"
+            element={
+              <Suspense fallback={<LoadingSpinner />}>
+                <ProjectPage />
+              </Suspense>
+            }
+          />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
+      </div>
     </div>
   );
 }

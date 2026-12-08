@@ -7,12 +7,9 @@ import { CinematicVideoPlayer } from './ui/CinematicVideoPlayer';
 import { ImageModal } from './ImageModal';
 
 const MODAL_SPECTRAL = `
-  radial-gradient(52% 44% at 20% 16%, rgba(29,151,241,0.5), transparent 62%),
-  radial-gradient(48% 42% at 82% 20%, rgba(199,199,242,0.42), transparent 62%),
-  radial-gradient(52% 46% at 78% 82%, rgba(8,65,201,0.5), transparent 64%),
-  radial-gradient(48% 42% at 24% 84%, rgba(3,44,125,0.55), transparent 62%),
-  radial-gradient(40% 38% at 50% 50%, rgba(255,150,90,0.16), transparent 64%),
-  linear-gradient(135deg, #020D2F 0%, #032C7D 50%, #020D2F 100%)
+  radial-gradient(52% 44% at 20% 16%, rgba(16, 38, 74, 0.42), transparent 65%),
+  radial-gradient(48% 42% at 82% 20%, rgba(13, 29, 58, 0.35), transparent 65%),
+  radial-gradient(52% 46% at 78% 82%, rgba(10, 22, 46, 0.45), transparent 65%)
 `;
 
 function isAvailableVideoUrl(url: string | undefined | null): boolean {
@@ -110,6 +107,17 @@ function getCategoryConfig(category?: string) {
             studioHeading: 'Studio',
         };
     }
+    if (cat.includes('reel')) {
+        return {
+            badge: 'Commercial Reels',
+            synopsisHeading: 'Campaign Overview & Brief',
+            synopsisFallback: 'Vertical commercial reel for social media.',
+            creditsHeading: 'Production & Creative Crew',
+            stillsHeading: 'Campaign Frames & Stills',
+            productionHeading: 'Production Info',
+            studioHeading: 'Client / Agency',
+        };
+    }
     if (cat.includes('commercial') || cat.includes('ad')) {
         return {
             badge: 'Commercial',
@@ -181,7 +189,7 @@ export function ProjectPage() {
 
     if (!project) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center text-white bg-[#020D2F]">
+            <div className="min-h-screen flex flex-col items-center justify-center text-[var(--text-primary)]">
                 <h1 className="film-title text-3xl mb-4">Project Not Found</h1>
                 <button
                     type="button"
@@ -293,15 +301,14 @@ export function ProjectPage() {
     );
 
     return (
-        /* ROOT: bg biru deep (#020D2F) — biar kalaupun ada flash, nyatu sama background */
-        <div className="relative min-h-screen bg-[#020D2F] text-white overflow-x-hidden">
-            {/* BACKGROUND: ABSOLUTE (bukan fixed) → scroll bareng konten, mustahil lag/ketarik */}
+        <div className="relative min-h-screen text-[var(--text-primary)] overflow-x-hidden">
+            {/* Subtle desaturated blue radial glow over shared global parallax backdrop */}
             <div aria-hidden className="absolute inset-0 z-0 pointer-events-none">
                 <div className="absolute inset-0" style={{ background: MODAL_SPECTRAL }} />
             </div>
 
             {/* TOP BAR: Back kiri + LOGO HSNO di tengah (KLIK = balik ke home) */}
-            <div className="sticky top-0 z-50 px-4 md:px-8 py-4 bg-gradient-to-b from-[#020D2F] to-[#020D2F]/85 border-b border-white/10">
+            <div className="sticky top-0 z-50 px-4 md:px-8 py-4 bg-[var(--bg-base)]/85 backdrop-blur-md border-b border-white/10">
                 <div className="relative flex items-center">
                     <button
                         type="button"
@@ -345,7 +352,7 @@ export function ProjectPage() {
                                 onContextMenu={(e) => e.preventDefault()}
                                 className="w-full h-full object-cover block select-none pointer-events-none"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#020D2F] via-[#020D2F]/40 to-transparent pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)] via-[var(--bg-base)]/40 to-transparent pointer-events-none" />
                         </div>
 
                         {hasVideo && (
@@ -424,7 +431,7 @@ export function ProjectPage() {
                                         alt={`Behind the scenes ${idx + 1}`}
                                         draggable={false}
                                         onContextMenu={(e) => e.preventDefault()}
-                                        loading="lazy"
+                                        loading="eager"
                                         decoding="async"
                                         className="w-full h-auto block transition-transform duration-1000 group-hover:scale-[1.03] select-none pointer-events-none"
                                     />

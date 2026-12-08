@@ -54,7 +54,9 @@ export type FilterId =
     | 'all'
     | 'featured'
     | 'Short Film'
+    | 'music-video'
     | 'commercial'
+    | 'commercial-reels'
     | 'photography'
     | 'audio'
     | 'Personal Projects';
@@ -63,7 +65,9 @@ export const FILTERS: { id: FilterId; label: string }[] = [
     { id: 'all', label: 'All Works' },
     { id: 'featured', label: 'Best Works' },
     { id: 'Short Film', label: 'Short Film' },
-    { id: 'commercial', label: 'Commercial & MV' },
+    { id: 'music-video', label: 'Music Video' },
+    { id: 'commercial', label: 'Commercial' },
+    { id: 'commercial-reels', label: 'Commercial Reels' },
     { id: 'photography', label: 'Photography' },
     { id: 'audio', label: 'Audio Works' },
     { id: 'Personal Projects', label: 'Personal Projects' },
@@ -74,7 +78,9 @@ export const FILTER_SLUG: Record<FilterId, string> = {
     all: 'all',
     featured: 'featured',
     'Short Film': 'short-film',
+    'music-video': 'music-video',
     commercial: 'commercial',
+    'commercial-reels': 'commercial-reels',
     photography: 'photography',
     audio: 'audio',
     'Personal Projects': 'personal-projects',
@@ -84,7 +90,9 @@ export const SLUG_FILTER: Record<string, FilterId> = {
     'all': 'all',
     'featured': 'featured',
     'short-film': 'Short Film',
+    'music-video': 'music-video',
     'commercial': 'commercial',
+    'commercial-reels': 'commercial-reels',
     'photography': 'photography',
     'audio': 'audio',
     'personal-projects': 'Personal Projects',
@@ -100,6 +108,7 @@ export const unslugifyCategory = (slug: string): string => {
         'short-film': 'Short Film',
         'short-mv-film': 'Short MV Film',
         'commercial': 'Commercial',
+        'commercial-reels': 'Commercial Reels',
         'music-video': 'Music Video',
         'personal-project': 'Personal Project',
         'personal-projects': 'Personal Projects',

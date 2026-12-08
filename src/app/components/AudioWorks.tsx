@@ -1,4 +1,4 @@
-import { motion, useInView } from 'motion/react';
+import { motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1,
@@ -90,7 +90,6 @@ function CornerPlay({ state, accent }: { state: 'play' | 'pause' | 'eq'; accent:
 
 export function AudioWorks() {
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.12 });
 
   const [index, setIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -184,12 +183,7 @@ export function AudioWorks() {
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-6 lg:gap-8 items-start">
 
           {/* ================= KOLOM KIRI = SATU PANEL APP ================= */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7 }}
-            className="order-1 liquid-glass-card rounded-3xl p-4 md:p-6"
-          >
+          <div className="order-1 liquid-glass-card rounded-3xl p-4 md:p-6">
             {/* header ala "Today / Playlists" */}
             <div className="flex items-start justify-between gap-4 mb-5">
               <div>
@@ -226,7 +220,7 @@ export function AudioWorks() {
                           : '0 10px 26px -14px rgba(0,0,0,0.7)',
                       }}
                     >
-                      <img src={t.artwork} alt={t.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                      <img src={t.artwork} alt={t.title} width={160} height={160} loading="eager" decoding="async" className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                       <div className="absolute left-2.5 right-2.5 bottom-2.5">
                         <div className="body-text text-white text-[13px] font-semibold leading-tight line-clamp-2 drop-shadow">{t.title}</div>
@@ -267,7 +261,7 @@ export function AudioWorks() {
                     {/* artwork + play nempel */}
                     <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-visible">
                       <div className="w-12 h-12 rounded-lg overflow-hidden">
-                        <img src={t.artwork} alt={t.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                        <img src={t.artwork} alt={t.title} width={160} height={160} loading="eager" decoding="async" className="w-full h-full object-cover" />
                       </div>
                       <CornerPlay state={corner} accent={t.accent} />
                     </div>
@@ -294,15 +288,10 @@ export function AudioWorks() {
                 );
               })}
             </div>
-          </motion.div>
+          </div>
 
           {/* ================= KOLOM KANAN = NOW PLAYING ================= */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="order-2 lg:sticky lg:top-24"
-          >
+          <div className="order-2 lg:sticky lg:top-24">
             <div className="liquid-glass-card relative rounded-3xl p-5 md:p-7 overflow-hidden">
               {/* tint aksen tipis (surface berwarna, flat — bukan glow blur) */}
               <div aria-hidden className="absolute inset-0 pointer-events-none"
@@ -385,7 +374,7 @@ export function AudioWorks() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
         </div>
       </div>

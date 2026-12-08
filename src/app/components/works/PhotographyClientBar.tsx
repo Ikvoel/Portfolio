@@ -35,7 +35,7 @@ export const PhotographyClientBar = memo(function PhotographyClientBar({
       }}
       className="group relative w-full rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.008] active:scale-[0.99] select-none"
       style={{
-        background: 'rgba(5, 10, 24, 0.72)',
+        background: 'rgba(10, 16, 29, 0.72)',
         border: '1px solid rgba(255, 255, 255, 0.12)',
         boxShadow: `0 14px 40px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06)`,
       }}
@@ -89,7 +89,7 @@ export const PhotographyClientBar = memo(function PhotographyClientBar({
               alt={client.name}
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
-              loading="lazy"
+              loading="eager"
               decoding="async"
               className="max-h-full max-w-full object-contain relative z-10 transition-transform duration-500 group-hover:scale-105 pointer-events-none"
               style={{
@@ -166,7 +166,7 @@ export const PhotographyClientBar = memo(function PhotographyClientBar({
                   alt={photo.title}
                   draggable={false}
                   onContextMenu={(e) => e.preventDefault()}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 pointer-events-none"
                 />

@@ -1,12 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 
-function getAlternativeExtension(url: string, ext: string): string | undefined {
-  if (!url || url.startsWith('data:') || !url.includes('.')) return undefined;
-  const parts = url.split('.');
-  parts[parts.length - 1] = ext;
-  return parts.join('.');
-}
-
 interface OptimizedImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   src: string;
   alt: string;
@@ -33,16 +26,19 @@ export function OptimizedImage({
   style,
   ...props
 }: OptimizedImageProps) {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(priority);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const finalPlaceholder = placeholderSrc || src;
 
   useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current?.naturalHeight > 0) {
+    if (priority || (imgRef.current?.complete && imgRef.current?.naturalHeight > 0)) {
       setIsLoaded(true);
     }
-  }, []);
+  }, [priority]);
+
+  // React 18 warns on camelCase `fetchPriority` DOM prop; lowercase `fetchpriority` avoids the warning.
+  const priorityAttrs = priority ? ({ fetchpriority: 'high' } as Record<string, string>) : {};
 
   return (
     <div
@@ -52,11 +48,13 @@ export function OptimizedImage({
         ...style,
       }}
     >
-      {finalPlaceholder && (
+      {finalPlaceholder && !priority && (
         <img
           src={finalPlaceholder}
           alt=""
           aria-hidden="true"
+          loading="eager"
+          decoding="async"
           className={`absolute inset-0 w-full h-full object-cover filter blur-md scale-105 pointer-events-none transition-opacity duration-500 ease-in-out z-10 ${isLoaded ? 'opacity-0' : 'opacity-100'
             }`}
         />
@@ -75,10 +73,9 @@ export function OptimizedImage({
           alt={alt}
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding={priority ? 'sync' : 'async'}
-          // @ts-ignore
-          fetchPriority={priority ? 'high' : 'auto'}
+          loading="eager"
+          decoding="async"
+          {...priorityAttrs}
           onLoad={() => setIsLoaded(true)}
           onError={() => setIsLoaded(true)}
           className={`w-full h-full object-cover select-none transition-opacity duration-500 ease-in-out ${isLoaded ? 'opacity-100' : 'opacity-0'

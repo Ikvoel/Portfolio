@@ -147,8 +147,18 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
   useEffect(() => {
     if (showVideo && isPosterEnabled) {
       const playVideo = async () => {
-        try { if (videoRefDesktop.current) { videoRefDesktop.current.muted = true; await videoRefDesktop.current.play(); } } catch (err) { console.warn(err); }
-        try { if (videoRefMobile.current) { videoRefMobile.current.muted = true; await videoRefMobile.current.play(); } } catch (err) { console.warn(err); }
+        try {
+          if (videoRefDesktop.current && videoRefDesktop.current.offsetParent !== null) {
+            videoRefDesktop.current.muted = true;
+            await videoRefDesktop.current.play();
+          }
+        } catch (err) { console.warn(err); }
+        try {
+          if (videoRefMobile.current && videoRefMobile.current.offsetParent !== null) {
+            videoRefMobile.current.muted = true;
+            await videoRefMobile.current.play();
+          }
+        } catch (err) { console.warn(err); }
       };
       playVideo();
     } else {
@@ -177,7 +187,7 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
           className="absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out"
           style={{ opacity: isPosterEnabled && showVideo ? 0 : 1 }}
         >
-          <OptimizedImage src={project.image} alt={project.title} className="w-full h-full object-cover" />
+          <OptimizedImage src={project.image} alt={project.title} priority className="w-full h-full object-cover" />
         </div>
 
         {isPosterEnabled && (
@@ -188,6 +198,7 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
             <video
               ref={videoRefDesktop}
               src={previewVideoUrl}
+              poster={project.image}
               loop
               muted
               playsInline
@@ -218,7 +229,7 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
               alt="Watermark"
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
-              loading="lazy"
+              loading="eager"
               decoding="async"
               className="w-auto h-[17px] sm:h-[22px] md:h-[34px] lg:h-[45px] drop-shadow-2xl object-contain select-none pointer-events-none"
               style={{ filter: 'brightness(0) invert(1)' }}
@@ -238,7 +249,7 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
             className="absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out"
             style={{ opacity: isPosterEnabled && showVideo ? 0 : 1 }}
           >
-            <OptimizedImage src={project.image} alt={project.title} className="w-full h-full object-contain" />
+            <OptimizedImage src={project.image} alt={project.title} priority className="w-full h-full object-contain" />
           </div>
 
           {isPosterEnabled && (
@@ -249,6 +260,7 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
               <video
                 ref={videoRefMobile}
                 src={previewVideoUrl}
+                poster={project.image}
                 loop
                 muted
                 playsInline
@@ -299,7 +311,7 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
                   alt="Watermark"
                   draggable={false}
                   onContextMenu={(e) => e.preventDefault()}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   className="h-[22px] sm:h-[26px] w-auto object-contain drop-shadow-lg opacity-50 select-none pointer-events-none"
                   style={{ filter: 'brightness(0) invert(1)' }}

@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { motion } from 'motion/react';
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
 import { ArrowLeft, Share2, Check, Calendar, Layers, ExternalLink } from 'lucide-react';
 import { getPhotographyClient, photographyClients } from './works/photographyClients';
@@ -23,7 +22,7 @@ export function PhotographyClientPage() {
 
   if (!client) {
     return (
-      <div className="min-h-screen bg-[#020719] text-white flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-2xl font-bold mb-3">Client Project Not Found</h2>
         <p className="text-white/60 mb-5 text-sm">The requested photography project series could not be found.</p>
         <button
@@ -54,22 +53,21 @@ export function PhotographyClientPage() {
   const otherClients = photographyClients.filter((c) => c.slug !== client.slug);
 
   return (
-    <div className="relative min-h-screen bg-[#020719] text-white overflow-x-hidden selection:bg-white selection:text-black">
-      {/* STATIC AMBIENT ACCENT GLOW (Zero animation loops, GPU-cached) */}
+    <div className="relative min-h-screen text-[var(--text-primary)] overflow-x-hidden selection:bg-white selection:text-black">
+      {/* Subtle client accent glow over shared global backdrop */}
       <div aria-hidden className="fixed inset-0 z-0 pointer-events-none select-none">
         <div
-          className="absolute -top-[10%] left-1/4 w-[70vw] max-w-[1000px] h-[500px] rounded-full filter blur-[140px] opacity-35"
+          className="absolute -top-[10%] left-1/4 w-[70vw] max-w-[1000px] h-[500px] rounded-full filter blur-[140px] opacity-25"
           style={{ background: client.glowColor }}
         />
         <div
-          className="absolute top-[60%] -right-[10%] w-[50vw] max-w-[800px] h-[450px] rounded-full filter blur-[150px] opacity-20"
+          className="absolute top-[60%] -right-[10%] w-[50vw] max-w-[800px] h-[450px] rounded-full filter blur-[150px] opacity-15"
           style={{ background: client.glowColor }}
         />
-        <div className="absolute inset-0 bg-[#020719]/75 backdrop-blur-[60px]" />
       </div>
 
       {/* COMPACT TOP NAVIGATION BAR */}
-      <header className="sticky top-0 z-40 px-4 sm:px-6 md:px-10 py-3 bg-[#020719]/90 backdrop-blur-md border-b border-white/10">
+      <header className="sticky top-0 z-40 px-4 sm:px-6 md:px-10 py-3 bg-[var(--bg-base)]/85 backdrop-blur-md border-b border-white/10">
         <div className="max-w-[1720px] mx-auto flex items-center justify-between gap-4">
           <button
             type="button"
@@ -194,12 +192,9 @@ export function PhotographyClientPage() {
       <main className="relative z-10 max-w-[1720px] mx-auto px-4 sm:px-6 md:px-10 pb-16">
         <ResponsiveMasonry columnsCountBreakPoints={{ 350: 1, 640: 2, 1024: 3, 1440: 4 }}>
           <Masonry gutter="12px">
-            {client.photos.map((photo, index) => (
-              <motion.div
+            {client.photos.map((photo) => (
+              <div
                 key={photo.id}
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.04 }}
                 className="group relative flex flex-col cursor-pointer select-none"
                 onClick={() =>
                   setSelectedPhoto({
@@ -223,7 +218,7 @@ export function PhotographyClientPage() {
                     alt={photo.title}
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     className="w-full h-auto block object-cover transition-transform duration-500 ease-out group-hover:scale-[1.018] select-none pointer-events-none"
                   />
@@ -245,7 +240,7 @@ export function PhotographyClientPage() {
                     {photo.title}
                   </span>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </Masonry>
         </ResponsiveMasonry>

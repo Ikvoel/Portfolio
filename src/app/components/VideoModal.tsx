@@ -121,7 +121,7 @@ export function VideoModal({ isOpen, onClose, videoUrl, title, titleImage, year,
   const modal = typeof document !== 'undefined' ? createPortal(
     <AnimatePresence>
       {isOpen && (
-        <motion.div ref={modalRef} key="vm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="fixed inset-0 z-[9999] bg-[#070510] overflow-y-auto select-none">
+        <motion.div ref={modalRef} key="vm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="fixed inset-0 z-[9999] bg-[var(--bg-base)] overflow-y-auto select-none">
           <div className="pointer-events-none fixed inset-0 -z-10" style={{ background: MODAL_SPECTRAL }} />
           <div className="pointer-events-none fixed inset-0 -z-10" style={{ background: 'radial-gradient(circle at 50% 40%, transparent 30%, rgba(0,0,0,0.5) 100%)' }} />
 
@@ -168,13 +168,13 @@ export function VideoModal({ isOpen, onClose, videoUrl, title, titleImage, year,
           </div>
 
           <div className="max-w-5xl mx-auto px-6 md:px-16 lg:px-24 py-12 md:py-24 space-y-16 md:space-y-24 [&_*]:[text-shadow:0_2px_12px_rgba(0,0,0,0.85)]">
-            <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+            <section>
               <h2 className="text-[10px] md:text-xs uppercase tracking-[0.3em] text-white/55 font-semibold mb-6 md:mb-8">Synopsis</h2>
               <p className="text-lg md:text-2xl lg:text-3xl text-white/90 leading-[1.6] font-light tracking-tight max-w-4xl">{description || 'No synopsis available for this feature.'}</p>
-            </motion.section>
+            </section>
 
             {safeCredits.length > 0 && (
-              <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+              <section>
                 <h2 className="text-[10px] md:text-xs uppercase tracking-[0.3em] text-white/55 font-semibold mb-8 md:mb-10">Cast & Crew</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 md:gap-x-16 gap-y-6 md:gap-y-8">
                   {safeCredits.map((credit, idx) => (
@@ -184,11 +184,11 @@ export function VideoModal({ isOpen, onClose, videoUrl, title, titleImage, year,
                     </div>
                   ))}
                 </div>
-              </motion.section>
+              </section>
             )}
 
             {safeStills.length > 0 && (
-              <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+              <section>
                 <h2 className="text-[10px] md:text-xs uppercase tracking-[0.3em] text-white/55 font-semibold mb-8 md:mb-10">Behind The Scenes</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   {safeStills.map((still, idx) => (
@@ -196,6 +196,8 @@ export function VideoModal({ isOpen, onClose, videoUrl, title, titleImage, year,
                       <img
                         src={still}
                         alt={`Behind the scenes ${idx + 1}`}
+                        loading="eager"
+                        decoding="async"
                         draggable={false}
                         onContextMenu={(e) => e.preventDefault()}
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 pointer-events-none select-none"
@@ -204,10 +206,10 @@ export function VideoModal({ isOpen, onClose, videoUrl, title, titleImage, year,
                     </motion.div>
                   ))}
                 </div>
-              </motion.section>
+              </section>
             )}
 
-            <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="pt-8 md:pt-12 border-t border-white/[0.08]">
+            <section className="pt-8 md:pt-12 border-t border-white/[0.08]">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 md:gap-8">
                 <div>
                   <h2 className="text-[10px] md:text-xs uppercase tracking-[0.3em] text-white/55 font-semibold mb-2 md:mb-3">Production</h2>
@@ -223,7 +225,7 @@ export function VideoModal({ isOpen, onClose, videoUrl, title, titleImage, year,
               <div className="mt-16 md:mt-24 pt-6 md:pt-8 border-t border-white/[0.06] text-center">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-white/30">© {year} • Premium Cinematic Showcase</p>
               </div>
-            </motion.section>
+            </section>
           </div>
         </motion.div>
       )}

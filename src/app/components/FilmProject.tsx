@@ -86,6 +86,7 @@ export const FilmProject = memo(function FilmProject({ project, index, isInView 
   const hasStills = !!(project.cinematicStills && project.cinematicStills.length > 0);
   const isMobile = useIsMobile();
   const isShortFilm = project.category === 'Short Film';
+  const isReel = project.category === 'Commercial Reels';
   const myCredits = (project.credits || []).filter((c) => isMyCredit(c.name));
 
   useEffect(() => {
@@ -95,6 +96,9 @@ export const FilmProject = memo(function FilmProject({ project, index, isInView 
         const img = new Image();
         img.decoding = 'async';
         img.src = url;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => { });
+        }
       });
     }
   }, [hasStills, project.cinematicStills]);
@@ -160,7 +164,7 @@ export const FilmProject = memo(function FilmProject({ project, index, isInView 
       </div>
       {hasPreviewVideo && (
         <div className="absolute inset-0 pointer-events-none transition-opacity duration-600" style={{ opacity: isHovered ? 1 : 0 }}>
-          <video ref={videoRef} src={validPreviewUrl} loop muted playsInline preload="none" className="w-full h-full object-cover" />
+          <video ref={videoRef} src={validPreviewUrl} poster={project.image} loop muted playsInline preload="metadata" className="w-full h-full object-cover" />
         </div>
       )}
       {!hasPreviewVideo && hasStills && (
@@ -276,7 +280,7 @@ export const FilmProject = memo(function FilmProject({ project, index, isInView 
         </div>
       ) : (
         <div className="relative z-10 rounded-2xl overflow-hidden border border-white/10 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.85)] w-full">
-          <div className="relative aspect-video w-full overflow-hidden">
+          <div className={`relative ${isReel ? 'aspect-[9/16]' : 'aspect-video'} w-full overflow-hidden`}>
             {Media}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent pointer-events-none" />
             {Watermark('h-6 md:h-9')}

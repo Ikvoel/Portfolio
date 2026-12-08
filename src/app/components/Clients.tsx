@@ -111,9 +111,11 @@ export function Clients() {
               <img
                 src={c.logo}
                 alt={c.name}
+                width={160}
+                height={64}
                 draggable={false}
                 onContextMenu={(e) => e.preventDefault()}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 className="max-w-full max-h-14 md:max-h-16 object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-105"
                 style={{

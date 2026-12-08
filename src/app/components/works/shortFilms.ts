@@ -149,9 +149,9 @@ export const shortFilms: Project[] = [
     },
     {
         id: 6, title: 'The path we took', category: 'Short Film', year: '2024', isFeatured: true,
-        description: 'Lale falls for a virtual girl, but every moment together is just his hallucination.',
+        description: '',
         image: tpwt8,
-        videoUrl: 'https://www.dropbox.com/scl/fi/1n5zei328qtahwgyk2p7n/LaberintoDeIllusiuonemp4.mp4?rlkey=0soj8wrgww0lhfh9aa0ceroz4&st=6d6ztjmz&raw=1',
+        videoUrl: 'https://www.dropbox.com/scl/fi/s3kbp7k8uscztsfckc8ka/V1-The-Path-We-Took.mp4?rlkey=v9p0emsvp6y20fqkij74wkcpb&st=8bc411wj&raw=1',
         credits: [
             { role: 'Writer & Director', name: 'Valerianus Alvin Tjuaesa' },
             { role: 'Director of Photography', name: 'Muhammad Nur Husein' },

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { LayoutGrid, Sparkles, Clapperboard, Megaphone, Camera, Heart, Headphones } from 'lucide-react';
+import { LayoutGrid, Sparkles, Clapperboard, Music, Megaphone, Smartphone, Camera, Heart, Headphones } from 'lucide-react';
 import { FILTERS } from './types';
 import type { FilterId } from './types';
 
@@ -51,6 +51,15 @@ const MAP: Partial<Record<FilterId, TilePalette>> = {
         icon: Clapperboard,
         spanClass: 'col-span-1 md:col-span-2',
     },
+    'music-video': {
+        base: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 55%, #0a1f66 100%)',
+        glow: 'radial-gradient(circle at 40% 30%, rgba(147,197,253,0.6), transparent 60%)',
+        texture: 'repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,0.06) 9px 10px)',
+        textureSize: 'auto',
+        accent: '#93c5fd',
+        icon: Music,
+        spanClass: 'col-span-1 md:col-span-2',
+    },
     commercial: {
         base: 'linear-gradient(135deg, #ffb347 0%, #ff7a18 50%, #7a2e00 100%)',
         glow: 'radial-gradient(circle at 30% 70%, rgba(255,220,150,0.6), transparent 60%)',
@@ -59,6 +68,15 @@ const MAP: Partial<Record<FilterId, TilePalette>> = {
         textureSize: 'auto',
         accent: '#ffd9a0',
         icon: Megaphone,
+        spanClass: 'col-span-1 md:col-span-2',
+    },
+    'commercial-reels': {
+        base: 'linear-gradient(135deg, #38bdf8 0%, #1d4ed8 55%, #071952 100%)',
+        glow: 'radial-gradient(circle at 30% 70%, rgba(125,211,252,0.6), transparent 60%)',
+        texture: 'repeating-linear-gradient(0deg, transparent 0 15px, rgba(255,255,255,0.06) 15px 16px)',
+        textureSize: 'auto',
+        accent: '#7dd3fc',
+        icon: Smartphone,
         spanClass: 'col-span-2 md:col-span-4',
     },
     photography: {
@@ -86,7 +104,7 @@ const MAP: Partial<Record<FilterId, TilePalette>> = {
         textureSize: 'auto',
         accent: '#d8b4fe',
         icon: Heart,
-        spanClass: 'col-span-2 md:col-span-2',
+        spanClass: 'col-span-2 md:col-span-4',
     },
 };
 

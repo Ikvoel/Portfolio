@@ -561,7 +561,7 @@ export function CinematicVideoPlayer({
 
       {/* Floating Bottom Control Bar: Dark Glass Aesthetic */}
       <div
-        className={`absolute bottom-4 left-4 right-4 md:bottom-6 md:left-8 md:right-8 z-30 rounded-xl md:rounded-2xl bg-[#070b1a]/85 backdrop-blur-md border border-white/15 px-4 md:px-6 py-3 md:py-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.9)] transition-all duration-300 ${
+        className={`absolute bottom-4 left-4 right-4 md:bottom-6 md:left-8 md:right-8 z-30 rounded-xl md:rounded-2xl bg-[var(--bg-raised)]/85 backdrop-blur-md border border-white/15 px-4 md:px-6 py-3 md:py-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.9)] transition-all duration-300 ${
           showControls ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
         }`}
       >

@@ -9,6 +9,15 @@
   --accent-red-soft: rgba(205, 92, 92, 0.6);
   --accent-red-subtle: rgba(205, 92, 92, 0.3);
   --accent-red-faint: rgba(205, 92, 92, 0.1);
+  --bg-base: #050811;
+  --bg-raised: #0a101d;
+  --bg-glow: #0d1d3a;
+  --bg-glow-soft: #10264a;
+  --line: rgba(160, 190, 235, 0.05);
+  --line-major: rgba(165, 198, 245, 0.09);
+  --text-primary: #eef2fa;
+  --text-muted: rgba(205, 218, 240, 0.62);
+  --accent-blue: #1e5eff;
   --radius: 1rem;
   --radius-sm: 0.8rem;
   --radius-lg: 1.5rem;
@@ -21,30 +30,44 @@
     padding: 0;
   }
 
+  /* HANYA html yang punya warna dasar.
+     body & #root harus transparan, kalau nggak mereka nutup layer
+     AnimatedBackground (fixed, -z-10) dan background-nya "hilang". */
   html {
     font-size: 16px;
     -webkit-text-size-adjust: 100%;
     margin: 0;
     overflow-x: hidden;
+    background: var(--bg-base);
   }
 
   body {
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background: #0f0e0d;
-    color: #fff;
+    background: transparent;
+    color: var(--text-primary);
     margin: 0;
     overflow-x: hidden;
     overscroll-behavior-y: none;
   }
 
-  button, a, [role="button"] {
+  #root {
+    background: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
 
-  button:active, a:active, [role="button"]:active {
+  /* Tile bento (data-bento) dikecualikan: scale-nya dipegang motion (whileTap),
+     biar nggak tabrakan dengan transform global ini. */
+  button:not([data-bento]):active,
+  a:active,
+  [role="button"]:active {
     transform: scale(0.975);
     transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
@@ -114,7 +137,8 @@
   }
 
   /* Anti-download & anti-copy protection for media */
-  img, video {
+  img,
+  video {
     -webkit-user-select: none !important;
     -moz-user-select: none !important;
     -ms-user-select: none !important;
@@ -129,10 +153,9 @@
 }
 
 /* =====================================================================
-   LIQUID GLASS — DEFAULT = "fake glass" MURAH (gradient+border+highlight,
-   TANPA backdrop-filter). Visual glassy ~90%, biaya render ~0.
-   backdrop-filter HANYA ditambah di elemen PREMIUM (besar & sedikit)
-   via blok di bawah, dan ITU PUN cuma di desktop.
+   LIQUID GLASS: DEFAULT = "fake glass" murah (gradient + border + highlight,
+   TANPA backdrop-filter). backdrop-filter cuma ditambah di elemen premium
+   dan cuma di desktop.
    ===================================================================== */
 .liquid-glass-card,
 .liquid-glass-button,
@@ -158,7 +181,7 @@
   transition: transform .4s cubic-bezier(.16, 1, .3, 1), border-color .4s, box-shadow .4s, background .4s;
 }
 
-/* PREMIUM blur — DESKTOP ONLY, blur & saturate DITURUNIN biar ringan */
+/* PREMIUM blur: desktop only */
 @media (min-width: 769px) {
 
   .liquid-glass-card,
@@ -227,7 +250,7 @@
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* DOCK = FROSTED WHITE (blur cuma desktop via blok premium di atas) */
+/* DOCK = frosted white (blur cuma desktop via blok premium di atas) */
 .liquid-glass-dock {
   border-radius: 0;
   border: none;
@@ -248,9 +271,7 @@
 }
 
 /* =====================================================================
-   MOBILE = MATIKAN semua backdrop-filter (biang berat di HP).
-   Ganti ke kaca solid yang lebih opaque → tetap "glassy" via highlight+border,
-   tapi scroll 60/120fps & baterai aman.
+   MOBILE: matikan semua backdrop-filter (berat di HP), ganti kaca solid.
    ===================================================================== */
 @media (max-width: 768px) {
 

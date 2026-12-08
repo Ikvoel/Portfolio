@@ -105,7 +105,7 @@ export function BentoSelector({ onSelect, countFor, pools, nonce }: BentoSelecto
                                 aria-hidden="true"
                                 draggable={false}
                                 onContextMenu={(e) => e.preventDefault()}
-                                loading="lazy"
+                                loading="eager"
                                 decoding="async"
                                 className="absolute inset-0 h-full w-full object-cover mix-blend-screen opacity-[0.45] saturate-[0.9] pointer-events-none select-none transition-transform duration-700 group-hover:scale-[1.04]"
                             />

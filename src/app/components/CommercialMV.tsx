@@ -1,7 +1,3 @@
-import { motion } from 'motion/react';
-import { useInView } from 'motion/react';
-import { useRef } from 'react';
-
 interface CommercialItem {
   id: number;
   client: string;
@@ -17,23 +13,20 @@ const commercialWorks: CommercialItem[] = [
 ];
 
 export function CommercialMV() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 });
-
   return (
-    <section ref={ref} className="py-16 md:py-20 px-4 relative overflow-hidden">
+    <section className="py-16 md:py-20 px-4 relative overflow-hidden">
       <div className="max-w-7xl mx-auto relative z-10">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7 }} className="mb-12 flex items-center gap-4">
+        <div className="mb-12 flex items-center gap-4">
           <div className="w-8 h-px bg-[var(--accent-red)]" />
           <h2 className="section-title text-white text-2xl md:text-3xl">Commercial & Music Video</h2>
           <div className="h-px flex-grow bg-white/10" />
-        </motion.div>
+        </div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, delay: 0.2 }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-          {commercialWorks.map((work, index) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+          {commercialWorks.map((work) => {
             const isHighlighted = !!work.indicator;
             return (
-              <motion.div key={work.id} initial={{ opacity: 0, y: 10 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.3 + index * 0.05 }} className={`relative group ${isHighlighted ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
+              <div key={work.id} className={`relative group ${isHighlighted ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
                 <div className={`p-4 md:p-5 rounded-lg border transition-all duration-300 ${isHighlighted ? 'bg-[var(--accent-red-faint)] border-[var(--accent-red-subtle)] hover:border-[var(--accent-red)]' : 'liquid-glass-card'}`}>
                   <h3 className="text-white font-medium text-base md:text-lg mb-2 line-clamp-1">{work.client}</h3>
                   <div className="flex items-center gap-2 text-xs md:text-sm">
@@ -49,10 +42,10 @@ export function CommercialMV() {
                   )}
                 </div>
                 {!isHighlighted && <div className="absolute bottom-0 left-0 w-0 h-[2px] bg-[var(--accent-red)] group-hover:w-full transition-all duration-500" />}
-              </motion.div>
+              </div>
             );
           })}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

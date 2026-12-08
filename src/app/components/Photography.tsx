@@ -1,6 +1,5 @@
 import { motion } from "motion/react"
-import { useInView } from "motion/react"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { ImageModal } from "./ImageModal"
 import Masonry, { ResponsiveMasonry } from "react-responsive-masonry"
 import { OptimizedImage } from "./ui/OptimizedImage"
@@ -257,9 +256,6 @@ const photoGallery = [
 ]
 
 export function Photography() {
-	const ref = useRef(null)
-	const isInView = useInView(ref, { once: true, amount: 0.1 })
-
 	const [selectedImage, setSelectedImage] = useState<(typeof photoGallery)[0] | null>(null)
 	const [hoveredId, setHoveredId] = useState<number | null>(null)
 
@@ -271,13 +267,13 @@ export function Photography() {
 	}
 
 	return (
-		<section ref={ref} className="py-24 px-4 relative overflow-hidden">
+		<section className="py-24 px-4 relative overflow-hidden">
 			<div className="max-w-7xl mx-auto relative z-10">
 				{/* HEADER */}
-				<motion.div initial={{ opacity: 0, y: 40 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7 }} className="text-center mb-16">
+				<div className="text-center mb-16">
 					<h2 className="section-title mb-4 text-white">Photography</h2>
 					<p className="body-text text-white/50 text-sm mb-8">Selected still imagery</p>
-				</motion.div>
+				</div>
 
 				{Object.entries(groupedPhotos).map(([category, photos]) => {
 					const visiblePhotos = photos.filter((p) => p.image)
@@ -285,27 +281,18 @@ export function Photography() {
 
 					return (
 						<div key={category} className="mb-24 last:mb-0">
-							<motion.div
-								initial={{ opacity: 0, x: -20 }}
-								whileInView={{ opacity: 1, x: 0 }}
-								viewport={{ once: true, margin: "-100px" }}
-								transition={{ duration: 0.5 }}
-								className="mb-8 flex items-center gap-4"
-							>
+							<div className="mb-8 flex items-center gap-4">
 								<h3 className="film-title text-2xl md:text-3xl text-white">{category}</h3>
 								<div className="h-[1px] flex-grow bg-gradient-to-r from-white/20 to-transparent" />
-							</motion.div>
+							</div>
 
 							<ResponsiveMasonry columnsCountBreakPoints={{ 350: 2, 900: 3, 1200: 4 }}>
 								<Masonry gutter="1rem">
 									{photos
 										.filter((p) => p.image)
 										.map((photo, index) => (
-											<motion.div
+											<div
 												key={photo.id + "-" + index}
-												initial={{ opacity: 0, y: 20 }}
-												animate={isInView ? { opacity: 1, y: 0 } : {}}
-												transition={{ duration: 0.5, delay: index * 0.05 }}
 												className="relative group cursor-pointer"
 												onMouseEnter={() => setHoveredId(photo.id)}
 												onMouseLeave={() => setHoveredId(null)}
@@ -336,7 +323,7 @@ export function Photography() {
 													{/* Red accent border on hover */}
 													<div className="absolute inset-0 border border-transparent group-hover:border-[var(--accent-red-subtle)] transition-all duration-300 rounded-xl pointer-events-none" />
 												</motion.div>
-											</motion.div>
+											</div>
 										))}
 								</Masonry>
 							</ResponsiveMasonry>

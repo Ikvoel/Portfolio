@@ -1,6 +1,20 @@
-import type { MVWork } from './types';
+import type { Project } from './types';
 
-export const musicVideos: MVWork[] = [
-    { id: 1, client: 'SonicFlo - Rayu Membiru', role: 'Set Lighting Technician', year: '2026', category: 'Music Video', indicator: true },
-    { id: 2, client: 'Ekhsan - Resign', role: '2nd Assistant Camera', year: '2025', category: 'Music Video', indicator: true },
+export const musicVideos: Project[] = [
+    {
+        id: 1, title: 'SonicFlo - Rayu Membiru', category: 'Music Video', year: '2026',
+        description: 'Music Video project for SonicFlo - Rayu Membiru.',
+        image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=1080',
+        credits: [
+            { role: 'Set Lighting Technician', name: 'Muhammad Nur Husein' },
+        ],
+    },
+    {
+        id: 2, title: 'Ekhsan - Resign', category: 'Music Video', year: '2025',
+        description: 'Music Video project for Ekhsan - Resign.',
+        image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=1080',
+        credits: [
+            { role: '2nd Assistant Camera', name: 'Muhammad Nur Husein' },
+        ],
+    },
 ];
