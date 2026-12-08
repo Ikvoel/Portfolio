@@ -11,8 +11,8 @@ import { personalProjects } from './works/personalProjects';
 import { featuredFilms } from './works/data';
 import { slugifyCategory, slugifyProject, normalizeSlug } from './works/types';
 import type { Project } from './works/types';
-import { FEATURED_WORKS } from './works/featuredList';
-import type { WorkType } from './works/featuredList';
+import { FEATURED_WORKS } from './works/FeaturedList';
+import type { WorkType } from './works/FeaturedList';
 
 /* ------------------------------------------------------------------ */
 /* Ambil data karya dari file yang sudah ada (berdasarkan type + title) */
